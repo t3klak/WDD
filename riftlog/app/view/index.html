@@ -47,9 +47,40 @@
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="flex-grow-1">
+  <main class="flex-grow-1" data-bs-theme="dark">
 
-    <!-- CARDS GO HERE (Partner B): hero/search section + champion card grid -->
+    <!-- HERO AND SEARCH (search is wired up in a later milestone) -->
+    <section class="hero text-center">
+      <div class="container px-4">
+        <h1 class="hero-title">RiftLog</h1>
+        <p class="hero-tagline">Browse every champion, log your matches and see how you're improving.</p>
+
+        <form class="hero-search row g-2 justify-content-center" role="search">
+          <div class="col-12 col-md-6">
+            <label for="championSearch" class="visually-hidden">Search champions</label>
+            <input type="search" id="championSearch" class="form-control form-control-lg"
+                   placeholder="Search champions...">
+          </div>
+          <div class="col-12 col-sm-8 col-md-3">
+            <label for="roleFilter" class="visually-hidden">Filter by role</label>
+            <select id="roleFilter" class="form-select form-select-lg">
+              <option value="">All roles</option>
+              <option>Assassin</option>
+              <option>Fighter</option>
+              <option>Mage</option>
+              <option>Marksman</option>
+              <option>Support</option>
+              <option>Tank</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-4 col-md-auto">
+            <button type="submit" class="btn btn-warning btn-lg w-100">Search</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- CHAMPION CARD GRID (next step) -->
     <section id="champions" class="container py-5">
       <h1 class="h3">Champions</h1>
       <p class="text-secondary">CHAMPION CARDS HERE</p>
