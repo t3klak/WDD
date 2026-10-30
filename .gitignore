@@ -1,0 +1,11 @@
+# Dependencies (reinstall with: npm install)
+node_modules/
+
+# Secrets: database passwords and API keys
+**/app/config/*.js
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+

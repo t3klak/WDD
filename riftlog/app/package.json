@@ -1,0 +1,14 @@
+{
+  "name": "riftlog",
+  "version": "0.1.0",
+  "description": "League of Legends champion encyclopedia and personal match tracker",
+  "type": "module",
+  "main": "controller/server.js",
+  "scripts": {
+    "start": "node controller/server.js",
+    "dev": "node --watch controller/server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
