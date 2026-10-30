@@ -14,13 +14,21 @@ body {
   color: var(--rift-gold-light);
 }
 
+/* Navbar logo: Papyrus where installed */
+.navbar-brand {
+  font-family: Papyrus, fantasy, serif;
+}
+
 /* ---------- Hero and search ---------- */
+
+/* Hero photo: Faker (T1), via Dexerto -
+   https://www.dexerto.com/cdn-image/wp-content/uploads/2022/05/21/Faker-T1-interview.jpg */
 
 .hero {
   padding: 3rem 0 2.5rem;
   background:
-    linear-gradient(rgba(10, 20, 40, 0.7), var(--rift-navy)),
-    url("https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Viego_0.jpg") center 20% / cover no-repeat;
+    linear-gradient(rgba(10, 20, 40, 0.55), var(--rift-navy)),
+    url("../images/hero-faker.jpg") 37% 25% / cover no-repeat;
   border-bottom: 2px solid var(--rift-gold);
 }
 
