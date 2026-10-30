@@ -21,7 +21,7 @@ app.use(express.static(VIEW_DIR));
 
 // Health-check route to confirm server is running
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', time: new Date().toISOString});
+    res.json({ status: 'ok', time: new Date().toISOString() });
 });
 
 // 404 for anything not matched above
