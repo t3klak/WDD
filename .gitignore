@@ -3,6 +3,7 @@ node_modules/
 
 # Secrets: database passwords and API keys
 **/app/config/*.js
+!**/app/config/*.example.js
 .env
 
 # OS files
