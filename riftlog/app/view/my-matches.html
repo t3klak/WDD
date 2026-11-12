@@ -54,6 +54,7 @@
       <!-- Title and "Log match" button: stacked on phones, side by side from tablets -->
       <div class="page-header d-flex flex-column flex-sm-row gap-3 justify-content-between align-items-sm-center">
         <h1 class="section-title mb-0 border-0 p-0">My Matches</h1>
+        <button type="button" id="addMatchButton" class="btn btn-warning btn-lg">+ Log match</button>
       </div>
 
       <!-- Success / error messages, read out by screen readers -->
@@ -93,6 +94,82 @@
       </article>
     </div>
   </template>
+
+  <!-- LOG MATCH MODAL -->
+  <div class="modal fade" id="matchModal" tabindex="-1" aria-labelledby="matchModalTitle" aria-hidden="true" data-bs-theme="dark">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <form id="matchForm" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="matchModalTitle">Log a match</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div id="formErrors" class="alert alert-danger" role="alert" hidden></div>
+
+          <div class="mb-3">
+            <label for="championId" class="form-label">Champion</label>
+            <select id="championId" name="championId" class="form-select" required>
+              <option value="">Choose a champion...</option>
+            </select>
+          </div>
+
+          <!-- Win/loss toggle: two big buttons instead of typing -->
+          <fieldset class="mb-3">
+            <legend class="form-label fs-6">Result</legend>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="result" id="resultWin" value="win" required>
+              <label class="btn btn-outline-success" for="resultWin">Win</label>
+              <input type="radio" class="btn-check" name="result" id="resultLoss" value="loss">
+              <label class="btn btn-outline-danger" for="resultLoss">Loss</label>
+            </div>
+          </fieldset>
+
+          <!-- Number inputs bring up the number keyboard on phones -->
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label for="kills" class="form-label">Kills</label>
+              <input type="number" id="kills" name="kills" class="form-control" min="0" max="99" inputmode="numeric" required>
+            </div>
+            <div class="col-4">
+              <label for="deaths" class="form-label">Deaths</label>
+              <input type="number" id="deaths" name="deaths" class="form-control" min="0" max="99" inputmode="numeric" required>
+            </div>
+            <div class="col-4">
+              <label for="assists" class="form-label">Assists</label>
+              <input type="number" id="assists" name="assists" class="form-control" min="0" max="99" inputmode="numeric" required>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="cs" class="form-label">CS</label>
+              <input type="number" id="cs" name="cs" class="form-control" min="0" max="2000" inputmode="numeric" required>
+            </div>
+            <div class="col-6">
+              <label for="durationMin" class="form-label">Length (min)</label>
+              <input type="number" id="durationMin" name="durationMin" class="form-control" min="1" max="120" inputmode="numeric" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="playedOn" class="form-label">Date played</label>
+            <input type="date" id="playedOn" name="playedOn" class="form-control" required>
+          </div>
+
+          <div class="mb-0">
+            <label for="notes" class="form-label">Notes <span class="text-secondary">(optional)</span></label>
+            <textarea id="notes" name="notes" class="form-control" rows="2" maxlength="255"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="saveMatchButton" class="btn btn-warning">Save match</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- FOOTER -->
   <footer class="bg-dark text-light py-4 mt-auto">

@@ -4,6 +4,7 @@
 // Test player from schema.sql, until login is added in milestone 3
 const USER_ID = 1;
 const MATCHES_URL = `/api/users/${USER_ID}/matches`;
+const CHAMPIONS_URL = '/api/champions';
 const DDRAGON_VERSION = '16.21.1';
 
 // Page elements
@@ -12,6 +13,14 @@ const cardTemplate = document.getElementById('matchCardTemplate');
 const loadingMessage = document.getElementById('loadingMessage');
 const emptyMessage = document.getElementById('emptyMessage');
 const pageStatus = document.getElementById('pageStatus');
+
+const matchForm = document.getElementById('matchForm');
+const formErrors = document.getElementById('formErrors');
+const saveMatchButton = document.getElementById('saveMatchButton');
+const championSelect = document.getElementById('championId');
+const playedOnInput = document.getElementById('playedOn');
+
+const matchModal = new bootstrap.Modal(document.getElementById('matchModal'));
 
 // ---------- API helper ----------
 
@@ -51,7 +60,19 @@ function showStatus(message, type = 'success') {
   pageStatus.append(alert);
 }
 
+function showFormErrors(message) {
+  formErrors.textContent = message;
+  formErrors.hidden = !message;
+}
+
 // ---------- READ ----------
+
+async function loadChampions() {
+  const champions = await apiRequest(CHAMPIONS_URL);
+  for (const champion of champions) {
+    championSelect.add(new Option(champion.name, champion.id));
+  }
+}
 
 async function loadMatches() {
   try {
@@ -109,6 +130,45 @@ function createMatchCard(match) {
   return card;
 }
 
+// ---------- CREATE ----------
+
+function openMatchForm() {
+  matchForm.reset();
+  showFormErrors('');
+
+  const today = new Date().toLocaleDateString('en-CA');   // YYYY-MM-DD in local time
+  playedOnInput.max = today;
+  playedOnInput.value = today;
+
+  matchModal.show();
+}
+
+async function saveMatch(event) {
+  event.preventDefault();
+
+  // Browser checks first (required fields, min/max); the server checks again
+  if (!matchForm.reportValidity()) return;
+
+  const matchData = Object.fromEntries(new FormData(matchForm));
+
+  saveMatchButton.disabled = true;
+  try {
+    const saved = await apiRequest(MATCHES_URL, { method: 'POST', body: JSON.stringify(matchData) });
+
+    matchModal.hide();
+    showStatus(`${saved.championName} match logged.`);
+    await loadMatches();
+  } catch (error) {
+    showFormErrors(error.message);
+  } finally {
+    saveMatchButton.disabled = false;
+  }
+}
+
 // ---------- Start ----------
 
+document.getElementById('addMatchButton').addEventListener('click', openMatchForm);
+matchForm.addEventListener('submit', saveMatch);
+
+loadChampions().catch((error) => showStatus(`Couldn't load champions: ${error.message}`, 'danger'));
 loadMatches();
