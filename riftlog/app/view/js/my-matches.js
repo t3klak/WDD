@@ -15,12 +15,17 @@ const emptyMessage = document.getElementById('emptyMessage');
 const pageStatus = document.getElementById('pageStatus');
 
 const matchForm = document.getElementById('matchForm');
+const matchModalTitle = document.getElementById('matchModalTitle');
 const formErrors = document.getElementById('formErrors');
 const saveMatchButton = document.getElementById('saveMatchButton');
 const championSelect = document.getElementById('championId');
 const playedOnInput = document.getElementById('playedOn');
 
 const matchModal = new bootstrap.Modal(document.getElementById('matchModal'));
+
+// Matches currently on screen, by id, so Edit can find their data
+const matchesById = new Map();
+let editingMatchId = null;   // null = adding a new match
 
 // ---------- API helper ----------
 
@@ -86,10 +91,12 @@ async function loadMatches() {
 }
 
 function renderMatches(matches) {
+  matchesById.clear();
   matchList.replaceChildren();
   emptyMessage.hidden = matches.length > 0;
 
   for (const match of matches) {
+    matchesById.set(match.id, match);
     matchList.append(createMatchCard(match));
   }
 }
@@ -127,18 +134,37 @@ function createMatchCard(match) {
   if (match.notes) notes.textContent = `"${match.notes}"`;
   else notes.remove();
 
+  const label = `${match.championName} match from ${match.playedOn}`;
+  const editButton = card.querySelector('.match-edit');
+  editButton.setAttribute('aria-label', `Edit ${label}`);
+  editButton.addEventListener('click', () => openMatchForm(match.id));
+
   return card;
 }
 
-// ---------- CREATE ----------
+// ---------- CREATE and UPDATE (same form) ----------
 
-function openMatchForm() {
+// No id = empty form for a new match; an id = form filled with that match
+function openMatchForm(matchId = null) {
+  editingMatchId = matchId;
   matchForm.reset();
   showFormErrors('');
 
   const today = new Date().toLocaleDateString('en-CA');   // YYYY-MM-DD in local time
   playedOnInput.max = today;
-  playedOnInput.value = today;
+
+  if (matchId === null) {
+    matchModalTitle.textContent = 'Log a match';
+    playedOnInput.value = today;
+  } else {
+    const match = matchesById.get(matchId);
+    matchModalTitle.textContent = `Edit ${match.championName} match`;
+    for (const field of ['championId', 'kills', 'deaths', 'assists', 'cs', 'durationMin', 'playedOn']) {
+      matchForm.elements[field].value = match[field];
+    }
+    matchForm.elements.notes.value = match.notes ?? '';
+    document.getElementById(match.result === 'win' ? 'resultWin' : 'resultLoss').checked = true;
+  }
 
   matchModal.show();
 }
@@ -150,13 +176,16 @@ async function saveMatch(event) {
   if (!matchForm.reportValidity()) return;
 
   const matchData = Object.fromEntries(new FormData(matchForm));
+  const isEditing = editingMatchId !== null;
 
   saveMatchButton.disabled = true;
   try {
-    const saved = await apiRequest(MATCHES_URL, { method: 'POST', body: JSON.stringify(matchData) });
+    const saved = await apiRequest(
+      isEditing ? `${MATCHES_URL}/${editingMatchId}` : MATCHES_URL,
+      { method: isEditing ? 'PUT' : 'POST', body: JSON.stringify(matchData) });
 
     matchModal.hide();
-    showStatus(`${saved.championName} match logged.`);
+    showStatus(`${saved.championName} match ${isEditing ? 'updated' : 'logged'}.`);
     await loadMatches();
   } catch (error) {
     showFormErrors(error.message);
@@ -167,7 +196,7 @@ async function saveMatch(event) {
 
 // ---------- Start ----------
 
-document.getElementById('addMatchButton').addEventListener('click', openMatchForm);
+document.getElementById('addMatchButton').addEventListener('click', () => openMatchForm());
 matchForm.addEventListener('submit', saveMatch);
 
 loadChampions().catch((error) => showStatus(`Couldn't load champions: ${error.message}`, 'danger'));

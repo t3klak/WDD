@@ -90,12 +90,16 @@
           </dl>
 
           <p class="match-notes"></p>
+
+          <div class="mt-auto d-flex gap-2 justify-content-end">
+            <button type="button" class="match-edit btn btn-sm btn-outline-light">Edit</button>
+          </div>
         </div>
       </article>
     </div>
   </template>
 
-  <!-- LOG MATCH MODAL -->
+  <!-- ADD / EDIT MATCH MODAL (the same form is used for both) -->
   <div class="modal fade" id="matchModal" tabindex="-1" aria-labelledby="matchModalTitle" aria-hidden="true" data-bs-theme="dark">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <form id="matchForm" class="modal-content" novalidate>
