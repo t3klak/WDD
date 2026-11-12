@@ -174,7 +174,8 @@ body {
   font-style: italic;
 }
 
-#matchModal .modal-content {
+#matchModal .modal-content,
+#deleteModal .modal-content {
   background-color: var(--rift-navy-light);
   border: 2px solid var(--rift-gold);
 }

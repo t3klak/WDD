@@ -93,6 +93,7 @@
 
           <div class="mt-auto d-flex gap-2 justify-content-end">
             <button type="button" class="match-edit btn btn-sm btn-outline-light">Edit</button>
+            <button type="button" class="match-delete btn btn-sm btn-outline-danger">Delete</button>
           </div>
         </div>
       </article>
@@ -172,6 +173,25 @@
           <button type="submit" id="saveMatchButton" class="btn btn-warning">Save match</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true" data-bs-theme="dark">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="deleteModalTitle">Delete match?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p id="deleteMessage" class="mb-0"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="confirmDeleteButton" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
     </div>
   </div>
 

@@ -21,11 +21,16 @@ const saveMatchButton = document.getElementById('saveMatchButton');
 const championSelect = document.getElementById('championId');
 const playedOnInput = document.getElementById('playedOn');
 
-const matchModal = new bootstrap.Modal(document.getElementById('matchModal'));
+const deleteMessage = document.getElementById('deleteMessage');
+const confirmDeleteButton = document.getElementById('confirmDeleteButton');
 
-// Matches currently on screen, by id, so Edit can find their data
+const matchModal = new bootstrap.Modal(document.getElementById('matchModal'));
+const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+// Matches currently on screen, by id, so Edit and Delete can find their data
 const matchesById = new Map();
 let editingMatchId = null;   // null = adding a new match
+let deletingMatchId = null;
 
 // ---------- API helper ----------
 
@@ -139,6 +144,10 @@ function createMatchCard(match) {
   editButton.setAttribute('aria-label', `Edit ${label}`);
   editButton.addEventListener('click', () => openMatchForm(match.id));
 
+  const deleteButton = card.querySelector('.match-delete');
+  deleteButton.setAttribute('aria-label', `Delete ${label}`);
+  deleteButton.addEventListener('click', () => askToDelete(match.id));
+
   return card;
 }
 
@@ -194,10 +203,37 @@ async function saveMatch(event) {
   }
 }
 
+// ---------- DELETE ----------
+
+function askToDelete(matchId) {
+  deletingMatchId = matchId;
+  const match = matchesById.get(matchId);
+  deleteMessage.textContent = `Delete your ${match.championName} match from ${match.playedOn}? This can't be undone.`;
+  deleteModal.show();
+}
+
+async function deleteMatch() {
+  const match = matchesById.get(deletingMatchId);
+
+  confirmDeleteButton.disabled = true;
+  try {
+    await apiRequest(`${MATCHES_URL}/${deletingMatchId}`, { method: 'DELETE' });
+    deleteModal.hide();
+    showStatus(`${match.championName} match deleted.`);
+    await loadMatches();
+  } catch (error) {
+    deleteModal.hide();
+    showStatus(`Couldn't delete the match: ${error.message}`, 'danger');
+  } finally {
+    confirmDeleteButton.disabled = false;
+  }
+}
+
 // ---------- Start ----------
 
 document.getElementById('addMatchButton').addEventListener('click', () => openMatchForm());
 matchForm.addEventListener('submit', saveMatch);
+confirmDeleteButton.addEventListener('click', deleteMatch);
 
 loadChampions().catch((error) => showStatus(`Couldn't load champions: ${error.message}`, 'danger'));
 loadMatches();
