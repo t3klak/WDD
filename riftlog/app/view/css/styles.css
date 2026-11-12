@@ -116,6 +116,64 @@ body {
 .role-support  { background-color: #1c7c6c; }
 .role-tank     { background-color: #4b5563; }
 
+/* ---------- My Matches page ---------- */
+
+.page-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(200, 170, 110, 0.3);
+}
+
+.match-card {
+  background-color: var(--rift-navy-light);
+  border: 2px solid rgba(200, 170, 110, 0.4);
+  border-left-width: 6px;
+  border-radius: 0.75rem;
+}
+
+/* Coloured left edge shows the result at a glance */
+.match-win  { border-left-color: #2f9e44; }
+.match-loss { border-left-color: #c92a2a; }
+
+.match-icon {
+  border: 2px solid var(--rift-gold);
+  border-radius: 50%;
+}
+
+.match-champion {
+  color: var(--rift-gold-light);
+}
+
+.match-date {
+  color: var(--rift-text-muted);
+}
+
+/* Three stats side by side, even on phones */
+.match-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.match-stats dt {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--rift-text-muted);
+  text-transform: uppercase;
+}
+
+.match-stats dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.match-notes {
+  color: var(--rift-text-muted);
+  font-style: italic;
+}
+
 /* ---------- Larger screens ---------- */
 
 /* Tablets and up: more breathing room */
