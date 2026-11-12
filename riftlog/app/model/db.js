@@ -16,7 +16,7 @@ const MATCH_COLUMNS = `
   DATE_FORMAT(m.played_on, '%Y-%m-%d') AS playedOn, m.notes`;
 
 // READ: all champions 
-export async function getchampions() {
+export async function getChampions() {
     const [rows] = await pool.execute('SELECT id, name, title, roles FROM champions ORDER BY name');
     
     return rows;
@@ -66,7 +66,7 @@ export async function updateMatch(userId, matchId, match) {
         WHERE id = ? AND user_id = ?`,
     [match.championId, match.result, match.kills, match.deaths, match.assists,
      match.cs, match.durationMin, match.playedOn, match.notes, matchId, userId]);
-     
+
   return result.affectedRows;
 }
 
