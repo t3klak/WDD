@@ -1,9 +1,9 @@
 // RiftLog - My Matches page (View layer)
 // Reads, creates, updates and deletes matches through the REST API in matchRoutes.js
 
-// Test player from schema.sql, until login is added in milestone 3
-const USER_ID = 1;
-const MATCHES_URL = `/api/users/${USER_ID}/matches`;
+// The server knows who is logged in from the session cookie,
+// so the URL no longer needs a user id
+const MATCHES_URL = '/api/matches';
 const CHAMPIONS_URL = '/api/champions';
 const DDRAGON_VERSION = '16.21.1';
 
@@ -41,6 +41,12 @@ async function apiRequest(url, options = {}) {
     ...options,
     headers: { 'Content-Type': 'application/json' }
   });
+
+  // 401 = not logged in (or the session ran out): go log in, then come back here
+  if (response.status === 401) {
+    window.location.href = 'login.html?next=my-matches.html';
+    throw new Error('You must be logged in');
+  }
 
   if (response.status === 204) return null;   // DELETE sends no body
 
