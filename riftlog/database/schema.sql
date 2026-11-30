@@ -12,6 +12,7 @@ CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(200) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -44,10 +45,10 @@ CREATE TABLE matches (
   FOREIGN KEY (champion_id) REFERENCES champions(id)
 );
 
--- Starting data (made up data for testing)
-
-INSERT INTO users (username, email) VALUES
-    ('testplayer', 'testplayer@email.com');
+-- Test login: username testplayer, password riftlog123
+INSERT INTO users (username, email, password_hash) VALUES
+    ('testplayer', 'testplayer@email.com',
+     'e9bcb98627d09e2d100ebc35d1cbb8ce:ca19bb928b10f5fea5d925cc01c50072cbaec5a4ef5bb5b1854128b07ee48f383fcf1d3d83d35b7894a5d82d64584275299aa23f7b06b658105ae1da11d3dcaa');
 
 INSERT INTO champions (id, name, title, roles) VALUES
     ('Ahri',        'Ahri',         'the Nine-Tailed Fox',    'Mage,Assassin'),
