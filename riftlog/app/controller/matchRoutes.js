@@ -1,24 +1,26 @@
 // RiftLog - REST API routes for champions and matches (Controller layer)
-// Mounted under /api in server.js, so '/champions' here is /api/champions
+// Mounted under /api in server.js, so '/champions' here is /api/champions.
+//   PUBLIC:  GET /api/champions (search + filter)
+//   PRIVATE: everything under /api/matches - requireLogin runs first, and the
+//            user id always comes from the session, never from the URL
 
-import { Router } from "express";
+import { Router } from 'express';
 import * as db from '../model/db.js';
+import requireLogin from './requireLogin.js';
 
 const router = Router();
 
-// Input checks
+// ---------- Input checks ----------
 
-// Any :userId or :matchId in a URL must be a whole number, e.g. /users/1/matches/7
-function requireId(req, res, next, value, name) {
-    if (!/^\d+$/.test(value)) {
-        return res.status(400).json({ type: 'BadRequest', message: `${name} must be a whole number` });
-    }
-    next();
-}
-router.param('userId', requireId);
-router.param('matchId', requireId);
+// :matchId in a URL must be a whole number, e.g. /matches/7
+router.param('matchId', (req, res, next, value) => {
+  if (!/^\d+$/.test(value)) {
+    return res.status(400).json({ type: 'BadRequest', message: 'matchId must be a whole number' });
+  }
+  next();
+});
 
-// Checks the match sent from the form. Never trust the browser: 
+// Checks the match sent from the form. Never trust the browser:
 // someone can send anything to the API without using our page.
 
 function parseMatch(body = {}) {
@@ -55,51 +57,54 @@ function parseMatch(body = {}) {
   return { errors, match };
 }
 
-// Routes 
+// ---------- PUBLIC routes ----------
 
-// READ all champs
+// READ champions, with optional search and role filter:
+//   /api/champions?search=ah&role=Mage
 router.get('/champions', async (req, res) => {
-  res.json(await db.getChampions());
+  const search = String(req.query.search ?? '').trim().slice(0, 40);
+  const role = String(req.query.role ?? '').trim().slice(0, 20);
+  res.json(await db.getChampions(search, role));
 });
 
-// READ all matches of a user
-router.get('/users/:userId/matches', async (req, res) => {
-  res.json(await db.getMatchesByUser(req.params.userId));
+// ---------- PRIVATE routes (must be logged in) ----------
+
+// READ all my matches
+router.get('/matches', requireLogin, async (req, res) => {
+  res.json(await db.getMatchesByUser(req.session.userId));
 });
 
-// READ one match
-router.get('/users/:userId/matches/:matchId', async (req, res) => {
-  const match = await db.getMatch(req.params.userId, req.params.matchId);
+// READ one of my matches
+router.get('/matches/:matchId', requireLogin, async (req, res) => {
+  const match = await db.getMatch(req.session.userId, req.params.matchId);
   if (!match) return res.status(404).json({ type: 'NotFound', message: 'Match not found' });
   res.json(match);
 });
 
-// CREATE a match
-router.post('/users/:userId/matches', async (req, res) => {
+// CREATE a match for me
+router.post('/matches', requireLogin, async (req, res) => {
   const { errors, match } = parseMatch(req.body);
   if (errors.length) return res.status(400).json({ type: 'ValidationError', errors });
 
-  const id = await db.createMatch(req.params.userId, match);
-  res.status(201).json(await db.getMatch(req.params.userId, id));
+  const id = await db.createMatch(req.session.userId, match);
+  res.status(201).json(await db.getMatch(req.session.userId, id));
 });
 
-// UPDATE a match
-router.put('/users/:userId/matches/:matchId', async (req, res) => {
+// UPDATE one of my matches
+router.put('/matches/:matchId', requireLogin, async (req, res) => {
   const { errors, match } = parseMatch(req.body);
   if (errors.length) return res.status(400).json({ type: 'ValidationError', errors });
 
-  const changed = await db.updateMatch(req.params.userId, req.params.matchId, match);
+  const changed = await db.updateMatch(req.session.userId, req.params.matchId, match);
   if (!changed) return res.status(404).json({ type: 'NotFound', message: 'Match not found' });
-  res.json(await db.getMatch(req.params.userId, req.params.matchId));
+  res.json(await db.getMatch(req.session.userId, req.params.matchId));
 });
 
-// DELETE a match
-router.delete('/users/:userId/matches/:matchId', async (req, res) => {
-  const deleted = await db.deleteMatch(req.params.userId, req.params.matchId);
+// DELETE one of my matches
+router.delete('/matches/:matchId', requireLogin, async (req, res) => {
+  const deleted = await db.deleteMatch(req.session.userId, req.params.matchId);
   if (!deleted) return res.status(404).json({ type: 'NotFound', message: 'Match not found' });
   res.status(204).end();
 });
 
 export default router;
-
-

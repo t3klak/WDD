@@ -5,6 +5,8 @@ import express from 'express';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'node:url';
 import matchRoutes from './matchRoutes.js';
+import session from 'express-session';
+import authRoutes from './authRoutes.js';
 
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -18,6 +20,19 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Sessions: after login the server remembers the user's id in req.session.
+// The browser only gets a random session id in a cookie (connect.sid).
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'riftlog-dev-secret-change-me',  // signs the cookie
+  resave: false,              // don't re-save sessions that didn't change
+  saveUninitialized: false,   // no cookie until someone actually logs in
+  cookie: {
+    httpOnly: true,           // page JavaScript can't read the cookie (protects against XSS)
+    sameSite: 'lax',          // not sent on requests from other sites (protects against CSRF)
+    maxAge: 1000 * 60 * 60 * 2   // logged out after 2 hours
+  }
+}));
+
 // Serve index.html, CSS, JS, and images from the view folder
 app.use(express.static(VIEW_DIR));
 
@@ -25,6 +40,9 @@ app.use(express.static(VIEW_DIR));
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', time: new Date().toISOString() });
 });
+
+// Sign up / log in / log out (see authRoutes.js)
+app.use('/api/auth', authRoutes);
 
 // REST API for champions and matches (see matchRoutes.js)
 app.use('/api', matchRoutes);
