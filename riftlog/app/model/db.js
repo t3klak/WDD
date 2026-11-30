@@ -15,11 +15,34 @@ const MATCH_COLUMNS = `
   m.kills, m.deaths, m.assists, m.cs, m.duration_min AS durationMin,
   DATE_FORMAT(m.played_on, '%Y-%m-%d') AS playedOn, m.notes`;
 
-// READ: all champions 
-export async function getChampions() {
-    const [rows] = await pool.execute('SELECT id, name, title, roles FROM champions ORDER BY name');
-    
-    return rows;
+// READ: champions, optionally filtered (PUBLIC search on the home page).
+// LIKE '%ah%' matches any name containing "ah". The % signs are added to the
+// VALUE, so the query is still a prepared statement and can't be injected.
+export async function getChampions(search = '', role = '') {
+  const [rows] = await pool.execute(
+    `SELECT id, name, title, roles FROM champions
+      WHERE name LIKE ? AND roles LIKE ?
+      ORDER BY name`,
+    [`%${search}%`, `%${role}%`]);
+  return rows;
+}
+
+// ---------- Users ----------
+
+// The user with this username, including the password hash (for logging in)
+export async function getUserByUsername(username) {
+  const [rows] = await pool.execute(
+    'SELECT id, username, password_hash FROM users WHERE username = ?',
+    [username]);
+  return rows[0];
+}
+
+// CREATE a user, return the new id. The hash is made in passwords.js first.
+export async function createUser(username, email, passwordHash) {
+  const [result] = await pool.execute(
+    'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)',
+    [username, email, passwordHash]);
+  return result.insertId;
 }
 
 // READ: every match of one user, newest first
