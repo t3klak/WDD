@@ -66,6 +66,40 @@ export async function getMatchesByUser(userId, filters = {}) {
   return rows;
 }
 
+// READ: the numbers for My Stats.
+//   overall    - one row of totals for all the user's matches
+//   byChampion - one row of totals per champion played (GROUP BY)
+//   last10     - the 10 newest matches, to compare the last 5 with the 5 before
+// SUM(m.result = 'win') counts wins: the comparison is 1 when true, 0 when false.
+const TOTALS = `
+  COUNT(*) AS games, SUM(m.result = 'win') AS wins,
+  SUM(m.kills) AS kills, SUM(m.deaths) AS deaths, SUM(m.assists) AS assists,
+  SUM(m.cs) AS cs, SUM(m.duration_min) AS minutes`;
+
+export async function getMatchStats(userId) {
+  const [[overall]] = await pool.execute(
+    `SELECT ${TOTALS} FROM matches m WHERE m.user_id = ?`,
+    [userId]);
+
+  const [byChampion] = await pool.execute(
+    `SELECT m.champion_id AS championId, c.name AS championName, ${TOTALS}
+       FROM matches m JOIN champions c ON c.id = m.champion_id
+      WHERE m.user_id = ?
+      GROUP BY m.champion_id, c.name
+      ORDER BY games DESC, c.name`,
+    [userId]);
+
+  const [last10] = await pool.execute(
+    `SELECT m.result, m.kills, m.deaths, m.assists, m.cs, m.duration_min AS durationMin
+       FROM matches m
+      WHERE m.user_id = ?
+      ORDER BY m.played_on DESC, m.id DESC
+      LIMIT 10`,
+    [userId]);
+
+  return { overall, byChampion, last10 };
+}
+
 // READ: one match (undefined if it doesn't exist or isn't this user's)
 export async function getMatch(userId, matchId) {
   const [rows] = await pool.execute(

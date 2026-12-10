@@ -92,6 +92,45 @@ function parseFilters(query = {}) {
 
   return { errors, filters };
 }
+
+// Turns totals from the database into the numbers shown on My Stats.
+// SUM() comes back from MySQL as text, so everything goes through Number().
+function summarise(totals = {}) {
+  const games = Number(totals.games ?? 0);
+  const wins = Number(totals.wins ?? 0);
+  const kills = Number(totals.kills ?? 0);
+  const deaths = Number(totals.deaths ?? 0);
+  const assists = Number(totals.assists ?? 0);
+  const cs = Number(totals.cs ?? 0);
+  const minutes = Number(totals.minutes ?? 0);
+  const oneDecimal = (n) => Math.round(n * 10) / 10;
+
+  return {
+    games,
+    wins,
+    losses: games - wins,
+    winRate: games ? Math.round((wins / games) * 100) : 0,            // %
+    kda: oneDecimal((kills + assists) / Math.max(deaths, 1)),          // 0 deaths counts as 1
+    avgKills: games ? oneDecimal(kills / games) : 0,
+    avgDeaths: games ? oneDecimal(deaths / games) : 0,
+    avgAssists: games ? oneDecimal(assists / games) : 0,
+    csPerMin: minutes ? oneDecimal(cs / minutes) : 0
+  };
+}
+
+// Adds up a list of matches into the same totals the database gives us
+function totalUp(matches) {
+  return matches.reduce((t, m) => ({
+    games: t.games + 1,
+    wins: t.wins + (m.result === 'win' ? 1 : 0),
+    kills: t.kills + m.kills,
+    deaths: t.deaths + m.deaths,
+    assists: t.assists + m.assists,
+    cs: t.cs + m.cs,
+    minutes: t.minutes + m.durationMin
+  }), { games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, cs: 0, minutes: 0 });
+}
+
 // ---------- PUBLIC routes ----------
 
 // READ champions, with optional search and role filter:
@@ -110,6 +149,26 @@ router.get('/matches', requireLogin, async (req, res) => {
   if (errors.length) return res.status(400).json({ type: 'ValidationError', errors });
 
   res.json(await db.getMatchesByUser(req.session.userId, filters));
+});
+
+// READ my stats: overall, per champion, and last 5 games vs the 5 before.
+// Must come BEFORE '/matches/:matchId', or Express would treat
+// 'stats' as a match id.
+router.get('/matches/stats', requireLogin, async (req, res) => {
+  const { overall, byChampion, last10 } = await db.getMatchStats(req.session.userId);
+
+  res.json({
+    overall: summarise(overall),
+    byChampion: byChampion.map((row) => ({
+      championId: row.championId,
+      championName: row.championName,
+      ...summarise(row)
+    })),
+    recent: {
+      last5: summarise(totalUp(last10.slice(0, 5))),
+      previous5: summarise(totalUp(last10.slice(5, 10)))
+    }
+  });
 });
 
 // READ one of my matches
