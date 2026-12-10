@@ -48,15 +48,50 @@ function parseMatch(body = {}) {
 
   if (!match.championId) errors.push('championId is required');
   if (match.result !== 'win' && match.result !== 'loss') errors.push("result must be 'win' or 'loss'");
-  // Must look like 2026-11-12 AND be a real date (rejects 2026-13-45)
-  const isRealDate = /^\d{4}-\d{2}-\d{2}$/.test(match.playedOn)
-    && !Number.isNaN(Date.parse(match.playedOn))
-    && new Date(match.playedOn).toISOString().slice(0, 10) === match.playedOn;
-  if (!isRealDate) errors.push('playedOn must be a real date like 2026-11-12');
+  if (!isRealDate(match.playedOn)) errors.push('playedOn must be a real date like 2026-11-12');
 
   return { errors, match };
 }
 
+// Must look like 2026-11-12 AND be a real date (rejects 2026-13-45)
+function isRealDate(text) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(text)
+    && !Number.isNaN(Date.parse(text))
+    && new Date(text).toISOString().slice(0, 10) === text;
+}
+
+// Checks the optional filters in the URL of GET /api/matches, e.g.
+//   /api/matches?championId=Ahri&result=win&from=2026-11-01&to=2026-11-30
+// Any filter left out (or empty) is simply not applied.
+function parseFilters(query = {}) {
+  const errors = [];
+  const filters = {};
+
+  const championId = String(query.championId ?? '').trim();
+  if (championId) {
+    if (/^[A-Za-z]{1,30}$/.test(championId)) filters.championId = championId;
+    else errors.push('championId must be letters only, e.g. MissFortune');
+  }
+
+  const result = String(query.result ?? '').trim();
+  if (result) {
+    if (result === 'win' || result === 'loss') filters.result = result;
+    else errors.push("result must be 'win' or 'loss'");
+  }
+
+  for (const key of ['from', 'to']) {
+    const date = String(query[key] ?? '').trim();
+    if (date) {
+      if (isRealDate(date)) filters[key] = date;
+      else errors.push(`${key} must be a real date like 2026-11-12`);
+    }
+  }
+  if (filters.from && filters.to && filters.from > filters.to) {
+    errors.push('from must be on or before to');
+  }
+
+  return { errors, filters };
+}
 // ---------- PUBLIC routes ----------
 
 // READ champions, with optional search and role filter:
@@ -69,9 +104,12 @@ router.get('/champions', async (req, res) => {
 
 // ---------- PRIVATE routes (must be logged in) ----------
 
-// READ all my matches
+// READ all my matches, with optional filters (see parseFilters)
 router.get('/matches', requireLogin, async (req, res) => {
-  res.json(await db.getMatchesByUser(req.session.userId));
+  const { errors, filters } = parseFilters(req.query);
+  if (errors.length) return res.status(400).json({ type: 'ValidationError', errors });
+
+  res.json(await db.getMatchesByUser(req.session.userId, filters));
 });
 
 // READ one of my matches

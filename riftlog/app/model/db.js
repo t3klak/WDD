@@ -45,16 +45,25 @@ export async function createUser(username, email, passwordHash) {
   return result.insertId;
 }
 
-// READ: every match of one user, newest first
-export async function getMatchesByUser(userId) {
-    const [rows] = await pool.execute(
-        `SELECT ${MATCH_COLUMNS}
-            FROM matches m JOIN champions c ON c.id = m.champion_id
-            WHERE m.user_id = ?
-            ORDER BY m.played_on DESC, m.id DESC`,
-        [userId]);
+// READ: one user's matches, newest first, with optional filters.
+// The WHERE clause is built from FIXED pieces of SQL only; every value
+// still goes in through a ? placeholder, so it stays a prepared statement.
+export async function getMatchesByUser(userId, filters = {}) {
+  const conditions = ['m.user_id = ?'];
+  const values = [userId];
 
-    return rows;
+  if (filters.championId) { conditions.push('m.champion_id = ?'); values.push(filters.championId); }
+  if (filters.result)     { conditions.push('m.result = ?');      values.push(filters.result); }
+  if (filters.from)       { conditions.push('m.played_on >= ?');  values.push(filters.from); }
+  if (filters.to)         { conditions.push('m.played_on <= ?');  values.push(filters.to); }
+
+  const [rows] = await pool.execute(
+    `SELECT ${MATCH_COLUMNS}
+       FROM matches m JOIN champions c ON c.id = m.champion_id
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY m.played_on DESC, m.id DESC`,
+    values);
+  return rows;
 }
 
 // READ: one match (undefined if it doesn't exist or isn't this user's)
