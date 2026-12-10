@@ -216,3 +216,88 @@ body {
     font-size: 4.5rem;
   }
 }
+
+
+/* ---------- Match filters (My Matches) ---------- */
+
+.filter-bar {
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+  background-color: var(--rift-navy-light);
+  border: 1px solid rgba(200, 170, 110, 0.3);
+  border-radius: 0.75rem;
+}
+
+.filter-bar .form-label {
+  color: var(--rift-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+/* ---------- My Stats page ---------- */
+
+.stat-tile {
+  height: 100%;
+  padding: 1rem;
+  text-align: center;
+  background-color: var(--rift-navy-light);
+  border: 2px solid rgba(200, 170, 110, 0.4);
+  border-radius: 0.75rem;
+}
+
+.stat-tile p {
+  margin: 0;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--rift-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--rift-gold);
+}
+
+.stat-detail {
+  font-size: 0.8rem;
+  color: var(--rift-text-muted);
+}
+
+/* Table colours come from Bootstrap's table variables */
+.trend-table {
+  --bs-table-bg: var(--rift-navy-light);
+  --bs-table-color: var(--rift-gold-light);
+  border: 1px solid rgba(200, 170, 110, 0.3);
+}
+
+.trend-up   { color: #51cf66; font-weight: 600; }
+.trend-down { color: #ff6b6b; font-weight: 600; }
+.trend-same { color: var(--rift-text-muted); }
+
+.champion-stat-card {
+  background-color: var(--rift-navy-light);
+  border: 2px solid rgba(200, 170, 110, 0.4);
+  border-radius: 0.75rem;
+}
+
+.champion-stat-card .progress {
+  height: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.empty-state {
+  border: 1px dashed rgba(200, 170, 110, 0.4);
+  border-radius: 0.75rem;
+}
+
+/* Tablets and up: bigger numbers on the stat tiles */
+@media (min-width: 768px) {
+  .stat-value {
+    font-size: 2.5rem;
+  }
+}
