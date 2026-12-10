@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import matchRoutes from './matchRoutes.js';
 import session from 'express-session';
 import authRoutes from './authRoutes.js';
+import riotRoutes from './riotRoutes.js';
 
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -46,6 +47,9 @@ app.use('/api/auth', authRoutes);
 
 // REST API for champions and matches (see matchRoutes.js)
 app.use('/api', matchRoutes);
+
+// Import recent matches from the Riot Games API (see riotRoutes.js)
+app.use('/api/riot', riotRoutes);
 
 // 404 for anything not matched above
 app.use((req, res) => {
