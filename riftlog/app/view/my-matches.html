@@ -62,6 +62,38 @@
 
       <!-- Success / error messages, read out by screen readers -->
       <div id="pageStatus" role="status" aria-live="polite"></div>
+      
+            <!-- FILTERS: one per row on phones, side by side from tablets.
+           Sent to the server as /api/matches?championId=&result=&from=&to= -->
+      <form id="filterForm" class="filter-bar row g-2 align-items-end" role="search" aria-label="Filter my matches">
+        <div class="col-12 col-md-4 col-lg-3">
+          <label for="filterChampion" class="form-label small">Champion</label>
+          <select id="filterChampion" name="championId" class="form-select">
+            <option value="">All champions</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3 col-lg-2">
+          <label for="filterResult" class="form-label small">Result</label>
+          <select id="filterResult" name="result" class="form-select">
+            <option value="">Wins and losses</option>
+            <option value="win">Wins only</option>
+            <option value="loss">Losses only</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-5 col-lg-2">
+          <label for="filterFrom" class="form-label small">From</label>
+          <input type="date" id="filterFrom" name="from" class="form-control">
+        </div>
+        <div class="col-6 col-md-5 col-lg-2">
+          <label for="filterTo" class="form-label small">To</label>
+          <input type="date" id="filterTo" name="to" class="form-control">
+        </div>
+        <div class="col-12 col-md-7 col-lg-3">
+          <button type="button" id="clearFiltersButton" class="btn btn-outline-light w-100">Clear filters</button>
+        </div>
+      </form>
+
+      <p id="filterSummary" class="small text-secondary mb-3" aria-live="polite"></p>
 
       <p id="loadingMessage" class="text-secondary">Loading your matches...</p>
       <p id="emptyMessage" class="text-secondary" hidden>No matches logged yet. Use "+ Log match" to add your first one.</p>

@@ -21,6 +21,12 @@ const saveMatchButton = document.getElementById('saveMatchButton');
 const championSelect = document.getElementById('championId');
 const playedOnInput = document.getElementById('playedOn');
 
+const filterForm = document.getElementById('filterForm');
+const filterChampion = document.getElementById('filterChampion');
+const filterFrom = document.getElementById('filterFrom');
+const filterTo = document.getElementById('filterTo');
+const filterSummary = document.getElementById('filterSummary');
+
 const deleteMessage = document.getElementById('deleteMessage');
 const confirmDeleteButton = document.getElementById('confirmDeleteButton');
 
@@ -85,15 +91,45 @@ function showFormErrors(message) {
 
 async function loadChampions() {
   const champions = await apiRequest(CHAMPIONS_URL);
-  for (const champion of champions) {
-    championSelect.add(new Option(champion.name, champion.id));
+    for (const champion of champions) {
+    championSelect.add(new Option(champion.name, champion.id));   // the match form
+    filterChampion.add(new Option(champion.name, champion.id));   // the filter bar
   }
 }
 
+// ---------- FILTERS ----------
+
+// The filled-in filters as URL parameters, e.g. "championId=Ahri&result=win".
+// Empty boxes are left out. URLSearchParams escapes the values safely.
+function filterParams() {
+  const params = new URLSearchParams();
+  for (const [name, value] of new FormData(filterForm)) {
+    if (value) params.set(name, value);
+  }
+  return params;
+}
+
+function clearFilters() {
+  filterForm.reset();
+  filterTo.min = '';
+  loadMatches();
+}
+
+// "To" can't be before "From", so the date picker only offers valid days
+function onFilterChange(event) {
+  if (event.target === filterFrom) filterTo.min = filterFrom.value;
+  loadMatches();
+}
+
+// ---------- READ (with filters) ----------
+
 async function loadMatches() {
+  const query = filterParams().toString();          // '' when no filters are set
+  const url = query ? `${MATCHES_URL}?${query}` : MATCHES_URL;
+
   try {
-    const matches = await apiRequest(MATCHES_URL);
-    renderMatches(matches);
+    const matches = await apiRequest(url);
+    renderMatches(matches, query !== '');
   } catch (error) {
     showStatus(`Couldn't load your matches: ${error.message}`, 'danger');
   } finally {
@@ -101,10 +137,17 @@ async function loadMatches() {
   }
 }
 
-function renderMatches(matches) {
+function renderMatches(matches, filtered = false) {
   matchesById.clear();
   matchList.replaceChildren();
+
   emptyMessage.hidden = matches.length > 0;
+  emptyMessage.textContent = filtered
+    ? 'No matches fit these filters. Try changing them, or "Clear filters".'
+    : 'No matches logged yet. Use "+ Log match" to add your first one.';
+
+  const plural = matches.length === 1 ? 'match' : 'matches';
+  filterSummary.textContent = filtered ? `Showing ${matches.length} ${plural} that fit your filters.` : '';
 
   for (const match of matches) {
     matchesById.set(match.id, match);
@@ -240,6 +283,12 @@ async function deleteMatch() {
 document.getElementById('addMatchButton').addEventListener('click', () => openMatchForm());
 matchForm.addEventListener('submit', saveMatch);
 confirmDeleteButton.addEventListener('click', deleteMatch);
+
+
+// Filters apply as soon as one changes; Enter in a date box shouldn't reload the page
+filterForm.addEventListener('change', onFilterChange);
+filterForm.addEventListener('submit', (event) => event.preventDefault());
+document.getElementById('clearFiltersButton').addEventListener('click', clearFilters);
 
 loadChampions().catch((error) => showStatus(`Couldn't load champions: ${error.message}`, 'danger'));
 loadMatches();
