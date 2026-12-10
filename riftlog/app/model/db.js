@@ -101,3 +101,30 @@ export async function deleteMatch(userId, matchId) {
 
   return result.affectedRows;
 }
+// ---------- Riot import (see controller/riotRoutes.js) ----------
+
+// READ: the Riot match ids this user has already imported, as a Set
+export async function getImportedRiotMatchIds(userId) {
+  const [rows] = await pool.execute(
+    'SELECT riot_match_id FROM matches WHERE user_id = ? AND riot_match_id IS NOT NULL',
+    [userId]);
+
+  return new Set(rows.map((row) => row.riot_match_id));
+}
+
+// CREATE: save one match imported from Riot. Returns true if it was saved,
+// false if this user already has it (the UNIQUE key stops duplicates).
+export async function createImportedMatch(userId, match) {
+  try {
+    await pool.execute(
+      `INSERT INTO matches
+          (user_id, champion_id, result, kills, deaths, assists, cs, duration_min, played_on, notes, riot_match_id)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [userId, match.championId, match.result, match.kills, match.deaths, match.assists,
+       match.cs, match.durationMin, match.playedOn, `Imported from Riot (${match.queue})`, match.riotMatchId]);
+    return true;
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') return false;
+    throw error;
+  }
+}

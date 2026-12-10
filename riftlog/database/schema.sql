@@ -40,7 +40,11 @@ CREATE TABLE matches (
   duration_min TINYINT UNSIGNED NOT NULL,
   played_on DATE NOT NULL,
   notes VARCHAR(255) NULL,
+  -- Riot's id for matches imported from the Riot API (NULL for matches typed in by hand)
+  riot_match_id VARCHAR(30) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- a user can't import the same Riot match twice
+  UNIQUE KEY one_import_per_user (user_id, riot_match_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (champion_id) REFERENCES champions(id)
 );
